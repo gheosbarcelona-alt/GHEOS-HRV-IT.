@@ -1,0 +1,19 @@
+{
+  "name": "GHEOS HRV – Valutazione neurovegetativa",
+  "short_name": "GHEOS HRV",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f6f7",
+  "theme_color": "#087e75",
+  "description": "Misurazioni HRV con Polar H10 e questionari in italiano",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "it"
+}

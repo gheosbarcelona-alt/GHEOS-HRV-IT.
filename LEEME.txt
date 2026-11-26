@@ -1,0 +1,11 @@
+GHEOS HRV — Versión piloto 1.2 (corrección cuestionarios)
+
+Corrección: la versión 1.1 detenía la inicialización del JavaScript al intentar escribir marcas del reloj en un elemento SVG eliminado («ticks»). Esto impedía mostrar las preguntas de GHEOS-12, BPQ-SF y STAI-6.
+
+Esta versión conserva el reloj de la v1.1 y la conexión Bluetooth de la versión anterior. Se ha retirado la referencia incorrecta a ticks, actualizado el identificador de caché y revisado que existan los contenedores de los 12 + 46 + 6 ítems.
+
+Instalación: sustituir TODOS los archivos de la versión anterior por los incluidos en la carpeta GHEOS_HRV_v12, incluidos app.js, index.html y sw.js. No subir solamente index.html. Hacer una recarga forzada (Ctrl+Mayús+R). Si se había instalado como PWA, cerrar y volver a abrir la app después de actualizar.
+
+Comprobaciones pendientes: no ha sido posible efectuar una prueba integral en navegador en este entorno (el navegador automatizado bloquea accesos de prueba). La sintaxis JS y la presencia de los elementos DOM sí se han comprobado.
+
+STAI-6: verificar permisos de administración digital antes de usar con pacientes. Guardar únicamente datos ficticios o pseudonimizados en esta versión piloto.

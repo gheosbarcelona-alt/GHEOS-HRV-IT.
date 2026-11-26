@@ -1,0 +1,18 @@
+GHEOS HRV — PWA italiana v1.4 (26/11/2026)
+
+Novità:
+- Lancetta nel quadrante GHEOS-12.
+- Lancette nei quadranti BPQ-SF: sintomi autonomici e consapevolezza corporea separati.
+- Legenda sintomi BPQ-SF: «Intervallo di normalità», «Moderati», «Eccessivi». ATTENZIONE: tali etichette e intervalli sono convenzioni GRAFICHE per il prototipo, non soglie cliniche validate.
+- STAI-6 mantiene il suo indicatore e punteggio, con zone verde / rossa / grigia come nell'esempio visivo.
+- Il rapporto stampabile include i nuovi indicatori.
+
+La connessione Polar H10, le domande e i sistemi di punteggio non sono stati modificati.
+
+INSTALLAZIONE: Estrarre lo ZIP e sostituire tutti i file precedenti, quindi ricaricare la pagina (Ctrl+Maiusc+R). Bluetooth richiede un browser Web Bluetooth compatibile su HTTPS; l'interfaccia può essere esaminata localmente.
+
+PRIMA DELL'AGGIORNAMENTO: esportare una copia dei dati. Il cambio di percorso o dominio può rendere indisponibili i dati memorizzati localmente.
+
+PRIVACY: prototipo con archiviazione locale; non registrare dati clinici identificativi senza garanzie appropriate.
+
+Verifiche: sintassi JS, DOM e logica grafica testati con dati simulati. Connessione BLE fisica e resa finale del browser non verificati in questa sessione.

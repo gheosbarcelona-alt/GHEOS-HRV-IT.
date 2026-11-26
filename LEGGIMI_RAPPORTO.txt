@@ -1,0 +1,1 @@
+IT: Rapporto stampabile da Risultati o Cronologia. Apri anteprima e scegli Stampa/Salva PDF. I questionari visualizzati sono gli ultimi salvati e ne vengono indicate le date. Usare un ambiente adeguato per i dati sanitari.

@@ -1,0 +1,12 @@
+GHEOS HRV – VERSIONE ITALIANA v1.2
+
+Questa è una traduzione della versione spagnola GHEOS HRV v1.2 (questionari corretti).
+Include i 12 item GHEOS-12, i 46 item BPQ-SF e i 6 item STAI-6 tradotti in italiano, la stessa interfaccia grafica e gli stessi algoritmi di calcolo e acquisizione Bluetooth Polar H10.
+
+AVVERTENZA: la traduzione italiana dei questionari BPQ-SF e STAI-6 è una traduzione di lavoro e NON è necessariamente una versione italiana validata né autorizzata. Verificare la versione validata in italiano e i permessi di riproduzione e somministrazione digitale prima di utilizzarli con pazienti o a fini scientifici.
+
+Per usare il Bluetooth: pubblicare la cartella completa su HTTPS (o localhost) e aprire da Chrome/Edge compatibile. L'apertura diretta come file:// non garantisce Web Bluetooth.
+
+Dati e risultati restano nel localStorage del browser. Non usare dati clinici identificabili finché non sono state definite appropriate misure di sicurezza e privacy.
+
+Per confrontare le versioni spagnola e italiana, le risposte seguono lo stesso ordine e i punteggi sono calcolati nello stesso modo.
