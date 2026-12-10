@@ -1,0 +1,14 @@
+GHEOS HRV – VERSIONE ITALIANA v1.4 (aggiornamento GitHub – 10/12/2026)
+
+La cartella contiene i file completi della PWA italiana, inclusi i questionari GHEOS-12, BPQ-SF e STAI-6, il modulo Polar H10 e il rapporto stampabile.
+
+ICONA: icon-192.png e icon-512.png includono il logo GHEOS Progetto Benessere (Italia).
+
+AGGIORNAMENTO GITHUB
+1. Aprire https://github.com/gheosbarcelona-alt/GHEOS-HRV-IT.
+2. Nella sezione Code utilizzare Add file > Upload files. Caricare il contenuto della cartella (non lo ZIP e non la cartella stessa).
+3. Sovrascrivere i file esistenti e selezionare Commit changes.
+4. Verificare su https://gheosbarcelona-alt.github.io/GHEOS-HRV-IT./ dopo la pubblicazione.
+5. Se l'icona precedente resta visibile, chiudere e riaprire la PWA; se necessario reinstallarla.
+
+NOTA: la traduzione italiana dei questionari BPQ-SF e STAI-6 non è da considerare automaticamente validata o autorizzata per uso clinico. Verificare i permessi di riproduzione e somministrazione digitale. I dati sono memorizzati localmente sul dispositivo; evitare dati clinici identificabili durante la fase pilota.
