@@ -40,7 +40,27 @@ $('capture').onchange=()=>{let f=$('capture').files[0];if(!f)return;let url=URL.
 $('saveFile').onclick=async()=>{let s=settings();if(!s)return;let f=$('rrFile').files[0];if(!f){alert('Seleziona un file CSV o TXT.');return}if(f.size>2000000){alert('File troppo grande.');return}let text=await f.text(),lines=text.trim().split(/\r?\n/),rr=[];for(const line of lines){const first=line.split(/[;,\t]/)[0].trim().replace(',','.');if(/^\d+(?:\.\d+)?$/.test(first))rr.push(Number(first));}try{const stats=hrStats(rr);if(stats.rrCount<150)throw Error('Registrazione RR troppo breve per una sessione clinica di 5 minuti.');saveRecord({...s,source:'Archivo RR',...stats,actualSeconds:rr.reduce((a,b)=>a+b,0)/1000});}catch(e){alert(e.message)}};
 let device=null,char=null,rrStream=[],hrStream=[],startTime=0,intervalId=null,currentSettings=null,connectionLost=false;
 function bleStatus(msg){$('bleStatus').textContent=msg}
-$('connect').onclick=async()=>{if(!navigator.bluetooth){bleStatus('Web Bluetooth non è disponibile su questo browser. Usa Chrome/Edge compatibile via HTTPS oppure inserisci i dati manualmente.');return}try{bleStatus('Ricerca del Polar H10...');device=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}],optionalServices:['heart_rate']});device.addEventListener('gattserverdisconnected',()=>{connectionLost=true;bleStatus('Bluetooth disconnesso. Se stavi registrando, la misurazione non è stata salvata automaticamente.');$('start').disabled=true;});let server=await device.gatt.connect(),svc=await server.getPrimaryService('heart_rate');char=await svc.getCharacteristic('heart_rate_measurement');await char.startNotifications();char.addEventListener('characteristicvaluechanged',onHeartRate);$('start').disabled=false;bleStatus('Connesso: '+(device.name||'sensore cardiaco')+'. In attesa degli intervalli RR...');}catch(e){bleStatus('Connessione non riuscita: '+e.message)}};
+$('connect').onclick=async()=>{
+ if(!navigator.bluetooth){bleStatus('Web Bluetooth non disponibile. Apri questa pagina in Chrome su Android o Chrome/Edge su computer, via HTTPS. Su iPhone/iPad usa l’importazione manuale.');return}
+ if(startTime)return;
+ const button=$('connect');button.disabled=true;$('start').disabled=true;
+ try{
+  bleStatus('Ricerca del Polar H10: indossa la fascia con gli elettrodi inumiditi...');
+  if(device?.gatt?.connected)device.gatt.disconnect();
+  device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Polar'},{services:['heart_rate']}],optionalServices:['heart_rate']});
+  const selected=device;
+  selected.addEventListener('gattserverdisconnected',()=>{if(device!==selected)return;connectionLost=true;char=null;$('start').disabled=true;if(startTime){clearInterval(intervalId);startTime=0;currentSettings=null;$('stop').disabled=true;}bleStatus('Sensore disconnesso. Riconnetti il Polar e ripeti la misurazione.');});
+  bleStatus('Connessione a '+(device.name||'sensore cardiaco')+'...');
+  const server=await device.gatt.connect();
+  const svc=await server.getPrimaryService('heart_rate');
+  char=await svc.getCharacteristic('heart_rate_measurement');
+  char.addEventListener('characteristicvaluechanged',onHeartRate);
+  await char.startNotifications();
+  $('start').disabled=false;
+  bleStatus('Connesso: '+(device.name||'sensore cardiaco')+'. In attesa degli intervalli RR...');
+ }catch(e){char=null;if(device?.gatt?.connected)device.gatt.disconnect();bleStatus('Connessione non riuscita ('+(e.name||'errore')+'): '+e.message+'. Verifica Bluetooth, elettrodi umidi e chiudi le altre app collegate al Polar.');}
+ finally{button.disabled=false;}
+};
 function onHeartRate(event){let dv=event.target.value,flags=dv.getUint8(0),offset=1,hr;if(flags&1){hr=dv.getUint16(offset,true);offset+=2}else{hr=dv.getUint8(offset);offset++}if(flags&0x08)offset+=2;hrStream.push({ms:Date.now(),hr});if(flags&0x10){while(offset+1<dv.byteLength){const rr=dv.getUint16(offset,true)*1000/1024;offset+=2;if(rr>=250&&rr<=2500&&startTime)rrStream.push(rr)}}$('liveRR').textContent=`FC: ${hr} bpm · Intervalli RR: ${rrStream.length}`;}
 function timerDisplay(){const sec=Math.max(0,Math.floor((Date.now()-startTime)/1000));$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(currentSettings && sec>=currentSettings.duracion*60)finishMeasurement();}
 $('start').onclick=()=>{let s=settings();if(!s)return;if(!char||!device?.gatt.connected){bleStatus('Connetti prima il sensore.');return}currentSettings=s;rrStream=[];hrStream=[];connectionLost=false;startTime=Date.now();$('stop').disabled=false;$('start').disabled=true;bleStatus('Registrazione in corso. Mantieni la posizione e respira spontaneamente.');intervalId=setInterval(timerDisplay,500);timerDisplay();};
