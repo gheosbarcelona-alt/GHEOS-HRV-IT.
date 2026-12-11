@@ -111,4 +111,26 @@ $('historyList').innerHTML=state.records.length?[...state.records].reverse().map
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gheos-hrv-export-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
 $('clear').onclick=()=>{if(confirm('Eliminare tutte le misurazioni, i questionari e la scheda clinica da questo browser? Questa operazione non può essere annullata.')){localStorage.removeItem(storageKey);location.reload()}};
 // Marcas del reloj incluidas en el SVG. No generar sobre un contenedor eliminado.
-makeQuestions();makeScaleItems();loadHealth();render();if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+makeQuestions();makeScaleItems();loadHealth();render();setupUpdates();
+
+
+function setupUpdates(){
+ const status=$('updateStatus'),check=$('checkUpdate'),apply=$('applyUpdate'),msg={"checking":"Ricerca aggiornamenti…","current":"Nessun aggiornamento rilevato.","ready":"Nuova versione disponibile. Salva le modifiche prima di aggiornare.","busy":"Termina la misurazione prima di aggiornare.","offline":"Nessuna connessione. Impossibile verificare la versione.","error":"Impossibile verificare l’aggiornamento. Riprova.","unsupported":"Aggiornamenti automatici non disponibili in questo browser.","confirm":"L’app verrà ricaricata. Le misurazioni salvate verranno conservate; le modifiche non salvate potrebbero andare perse. Continuare?","applying":"Applicazione aggiornamento…","later":"Aggiornamento pronto. Premi Aggiorna ora."};
+ if(!status||!check||!apply)return;
+ let registration=null,available=false,checking=false,applying=false,initialController=navigator.serviceWorker?.controller||null;
+ const say=k=>status.textContent=msg[k];
+ function ready(){available=true;apply.hidden=false;apply.style.display='';say('ready')}
+ if(!('serviceWorker' in navigator)||location.protocol==='file:'){say('unsupported');check.disabled=true;return}
+ function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)ready();if(worker.state==='redundant'&&!available)say('error')});}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{const next=navigator.serviceWorker.controller;if(initialController&&next!==initialController)ready();initialController=next;if(applying&&!startTime)location.reload()});
+ async function find(manual=false){
+  if(checking||applying)return;if(!navigator.onLine){if(manual||!available)say('offline');return}
+  checking=true;check.disabled=true;if(!available)say('checking');
+  try{registration=registration||await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});if(registration.waiting)ready();if(registration.installing)watch(registration.installing);await registration.update();if(registration.waiting)ready();else if(!available&&!registration.installing)say('current');}
+  catch(e){if(!available)say('error')}finally{checking=false;check.disabled=false}
+ }
+ check.onclick=()=>find(true);
+ apply.onclick=()=>{if(startTime){say('busy');return}if(!confirm(msg.confirm))return;applying=true;say('applying');if(registration?.waiting){registration.waiting.postMessage({type:'GHEOS_SKIP_WAITING'});setTimeout(()=>{if(applying){applying=false;say('later')}},10000)}else location.reload()};
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;reg.addEventListener('updatefound',()=>watch(reg.installing));if(reg.waiting)ready();if(reg.installing)watch(reg.installing);find()}).catch(()=>say('error'));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')find()});window.addEventListener('online',()=>find());setInterval(()=>{if(document.visibilityState==='visible')find()},300000);
+}
